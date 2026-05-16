@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>短视频作业点评</title>
+    <style>
+      /* 全局与基础重置 */
+      :root {
+        --primary-color: #157e74;
+        --primary-hover: #11685f;
+        --bg-color: #f3f4f6;
+        --panel-bg: #ffffff;
+        --border-color: #e5e7eb;
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+        --danger-color: #b45309; 
+        --danger-border: #fcd34d; 
+      }
+      
+      body {
+        margin: 0;
+        padding: 24px;
+        font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        line-height: 1.5;
+        box-sizing: border-box;
+      }
+
+      * { box-sizing: inherit; }
+
+      .app-shell { max-width: 1440px; margin: 0 auto; }
+      .workspace { display: flex; gap: 20px; align-items: flex-start; }
+      .panel { background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 24px; }
+      .input-panel { flex: 0 0 460px; }
+      .result-panel { flex: 1; position: sticky; top: 24px; }
+
+      .section-header { margin-bottom: 24px; }
+      .section-header p { color: #d97706; font-size: 13px; font-weight: 600; margin: 0 0 4px 0; }
+      .section-header h1 { font-size: 22px; font-weight: bold; margin: 0; color: var(--text-main); }
+
+      label { display: block; font-size: 13px; color: var(--text-main); font-weight: 500; margin-bottom: 16px; }
+      .label-text { display: block; margin-bottom: 6px; }
+      input[type="text"], input[type="password"], select, textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; outline: none; transition: border-color 0.2s; background-color: #fff; }
+      input:focus, select:focus, textarea:focus { border-color: var(--primary-color); }
+      textarea { resize: vertical; }
+
+      .form-grid { display: flex; gap: 16px; align-items: flex-end; }
+      .form-grid label { flex: 1; }
+
+      .btn, .primary-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; padding: 6px 16px; height: 36px; border: 1px solid transparent; text-decoration: none; }
+      .btn-primary, .primary-btn { background-color: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+      .btn-primary:hover, .primary-btn:hover { background-color: var(--primary-hover); }
+      .btn-outline { background-color: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); }
+      .btn-outline:hover { background-color: #f0fdfa; }
+      
+      .btn-danger-outline, .remove-criterion { color: var(--danger-color); border: 1px solid var(--danger-border); background: #fffbeb; padding: 4px 12px; font-weight: 600; font-size: 14px; border-radius: 4px; cursor: pointer; height: 36px; }
+      .btn-danger-outline:hover, .remove-criterion:hover { background: #fef3c7; border-color: var(--danger-color); }
+      
+      .btn-full { width: 100%; height: 44px; font-size: 16px; font-weight: bold; margin-top: 10px; }
+      .btn-full:disabled { background-color: #9ca3af; border-color: #9ca3af; cursor: not-allowed; }
+
+      .config-box { background-color: #fafafa; border: 1px solid var(--border-color); border-radius: 6px; padding: 16px; margin-bottom: 24px; }
+      .config-actions { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      #configStatus { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+      .upload-box { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--primary-color); background-color: #f0fdfa; padding: 24px 16px; border-radius: 6px; cursor: pointer; margin-bottom: 24px; text-align: center; transition: background-color 0.2s; }
+      .upload-box:hover { background-color: #e6f7f5; }
+      .upload-box input { display: none; }
+      .upload-icon { background-color: var(--primary-color); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold; margin-bottom: 12px; transition: background-color 0.3s; }
+      .upload-box strong { display: block; color: var(--text-main); font-size: 15px; margin-bottom: 6px; }
+      .upload-box small { display: block; color: var(--text-muted); font-size: 12px; line-height: 1.4; }
+
+      .video-preview { display: none; width: 100%; border-radius: 6px; margin-bottom: 20px; background-color: #000; max-height: 300px; }
+
+      .topic-doc { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+      .topic-doc label { flex: 1; margin-bottom: 0; }
+      
+      .criteria-panel { margin: 24px 0; background: #fafafa; padding: 16px; border-radius: 8px; border: 1px solid var(--border-color); }
+      .criteria-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .criteria-head h2 { font-size: 15px; font-weight: bold; margin: 0; color: var(--text-main); }
+      .criteria-list { display: flex; flex-direction: column; gap: 12px; }
+      .criterion-row { display: flex; gap: 8px; align-items: center; }
+      .criterion-row input { flex: 1; margin-top: 0; }
+      .criterion-row select { flex: 1.3; margin-top: 0; }
+      .hint { font-size: 12px; color: var(--text-muted); margin-top: 12px; margin-bottom: 0; }
+      .hidden { display: none !important; }
+
+      .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+      .metrics div { border: 1px solid var(--border-color); border-radius: 6px; padding: 16px; background: #fff; }
+      .metrics span { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+      .metrics strong { display: block; font-size: 16px; color: var(--text-main); }
+
+      /* 抽取的关键帧缩略图区域 */
+      .frames { display: flex; gap: 10px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
+      .frames img { height: 70px; border-radius: 4px; border: 1px solid var(--border-color); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+      .feedback-box { border: 1px solid var(--border-color); border-radius: 6px; min-height: 400px; background: #fff; display: flex; flex-direction: column; }
+      .feedback-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--border-color); background-color: #fafafa; border-radius: 6px 6px 0 0; }
+      .feedback-head h2 { font-size: 16px; font-weight: bold; margin: 0; }
+      .feedback-actions { display: flex; gap: 8px; }
+      #feedbackText { padding: 20px; margin: 0; font-size: 14px; color: var(--text-main); white-space: pre-wrap; flex: 1; overflow-y: auto; }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        
+        <div class="panel input-panel">
+          <header class="section-header">
+            <p>运营作业质检</p>
+            <h1>短视频点评生成器</h1>
+          </header>
+
+          <section class="config-box">
+            <div class="form-grid">
+              <label>
+                <span class="label-text">API 地址</span>
+                <input id="apiBaseUrl" type="text" placeholder="例如：https://api.xxx.com/v1" />
+              </label>
+              <label>
+                <span class="label-text">API Key / 密码</span>
+                <input id="apiSecret" type="password" placeholder="输入你的密钥或密码" autocomplete="off" />
+              </label>
+            </div>
+            <div class="config-actions">
+              <button id="saveConfigBtn" class="btn btn-primary" type="button">保存并获取模型</button>
+              <button id="testModelBtn" class="btn btn-outline" type="button">测试连接</button>
+              <span id="configStatus">还未测试</span>
+            </div>
+            <div class="form-grid" style="margin-bottom:0;">
+              <label style="margin-bottom:0;">
+                <span class="label-text">模型列表</span>
+                <select id="modelSelect">
+                  <option value="">请先获取模型</option>
+                </select>
+              </label>
+              <label style="margin-bottom:0;">
+                <span class="label-text">自定义模型名</span>
+                <input id="customModel" type="text" placeholder="如果使用外部模型(如 gpt-4o)可手动输入" />
+              </label>
+            </div>
+          </section>
+
+          <label class="upload-box" for="videoInput">
+            <input id="videoInput" type="file" accept="video/*" />
+            <span class="upload-icon" id="uploadIcon">↑</span>
+            <strong id="uploadTitle">上传学生视频</strong>
+            <small id="uploadDesc">上传后自动读取时长、比例、清晰度，并截取关键帧给模型判断画面、Hook 和语言。</small>
+          </label>
+
+          <video id="videoPreview" class="video-preview" controls muted playsinline></video>
+
+          <div class="form-grid">
+            <label style="flex: 1;">
+              <span class="label-text">学生称呼</span>
+              <input id="studentName" type="text" placeholder="例如：王小明" />
+            </label>
+            <label style="flex: 1;">
+              <span class="label-text">选题大类</span>
+              <select id="topicCategory">
+                <option value="影视剧 CP">影视剧 CP</option>
+                <option value="美手美甲">美手美甲</option>
+                <option value="其他">其他</option>
+                <option value="custom">自定义输入</option>
+              </select>
+            </label>
+            <label id="customTopicWrap" class="hidden" style="flex: 1.5;">
+              <span class="label-text">自定义选题大类</span>
+              <input id="customTopicCategory" type="text" placeholder="例如：宠物剧情号" />
+            </label>
+          </div>
+
+          <div class="topic-doc">
+            <label>
+              <span class="label-text">飞书选题文档链接</span>
+              <input id="feishuUrl" type="text" placeholder="粘贴飞书文档公开链接" />
+            </label>
+            <button id="fetchDocBtn" class="btn btn-outline" type="button" style="margin-bottom: 2px;">解析</button>
+          </div>
+          <label>
+            <span class="label-text">选题文档内容</span>
+            <textarea id="topicDocText" rows="4" placeholder="可以直接把选题要求粘贴到这里..."></textarea>
+          </label>
+
+          <section class="criteria-panel">
+            <div class="criteria-head">
+              <h2>自动识别项目</h2>
+              <button id="addCriterionBtn" class="btn btn-outline" type="button">添加选项</button>
+            </div>
+            
+            <div id="criteriaList" class="criteria-list">
+              <div class="criterion-row">
+                <input class="criterion-name" type="text" value="状态栏已经裁切干净" />
+                <select class="criterion-expected">
+                  <option value="present" selected>正确状态：应该出现 / 存在</option>
+                  <option value="absent">正确状态：不应该出现 / 不存在</option>
+                </select>
+                <button class="remove-criterion" type="button">删除</button>
+              </div>
+              <div class="criterion-row">
+                <input class="criterion-name" type="text" value="前三秒存在 Hook" />
+                <select class="criterion-expected">
+                  <option value="present" selected>正确状态：应该出现 / 存在</option>
+                  <option value="absent">正确状态：不应该出现 / 不存在</option>
+                </select>
+                <button class="remove-criterion" type="button">删除</button>
+              </div>
+              <div class="criterion-row">
+                <input class="criterion-name" type="text" value="Hook 有文字" />
+                <select class="criterion-expected">
+                  <option value="present" selected>正确状态：应该出现 / 存在</option>
+                  <option value="absent">正确状态：不应该出现 / 不存在</option>
+                </select>
+                <button class="remove-criterion" type="button">删除</button>
+              </div>
+              <div class="criterion-row">
+                <input class="criterion-name" type="text" value="画面出现中文、中文字幕" />
+                <select class="criterion-expected">
+                  <option value="present">正确状态：应该出现 / 存在</option>
+                  <option value="absent" selected>正确状态：不应该出现 / 不存在</option>
+                </select>
+                <button class="remove-criterion" type="button">删除</button>
+              </div>
+            </div>
+            <p class="hint">“正确状态”用来告诉模型：这个项目应该出现，还是不应该出现，避免把标准说反。</p>
+          </section>
+
+          <label>
+            <span class="label-text">生成风格要求</span>
+            <textarea id="styleGuide" rows="3" placeholder="例如：语气更像语音点评，少用书面语；问题说得直接一点，但结尾要鼓励。"></textarea>
+          </label>
+
+          <label>
+            <span class="label-text">你额外观察到的问题</span>
+            <textarea id="notes" rows="3" placeholder="可选。例如：字幕有点小、画面有黑边、节奏中间变慢等"></textarea>
+          </label>
+
+          <button id="analyzeBtn" class="primary-btn btn-full" type="button">自动识别并生成点评</button>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="metrics">
+            <div>
+              <span>时长</span>
+              <strong id="durationValue">-</strong>
+            </div>
+            <div>
+              <span>比例</span>
+              <strong id="ratioValue">-</strong>
+            </div>
+            <div>
+              <span>清晰度</span>
+              <strong id="qualityValue">-</strong>
+            </div>
+          </div>
+          
+          <div class="frames" id="frames"></div>
+          
+          <section class="feedback-box">
+            <div class="feedback-head">
+              <h2>生成结果</h2>
+              <div class="feedback-actions">
+                <button id="copyBtn" class="btn btn-primary" type="button">复制文本</button>
+                <button id="copyHtmlBtn" type="button" style="display: none !important;"></button>
+              </div>
+            </div>
+            <p id="feedbackText">先保存 API 配置并测试连接，再上传视频生成点评。</p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <template id="criterionTemplate">
+      <div class="criterion-row">
+        <input class="criterion-name" type="text" placeholder="例如：新识别规则" />
+        <select class="criterion-expected">
+          <option value="present">正确状态：应该出现 / 存在</option>
+          <option value="absent">正确状态：不应该出现 / 不存在</option>
+        </select>
+        <button class="remove-criterion" type="button">删除</button>
+      </div>
+    </template>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- 1. UI 交互功能 ---
+        const topicCategory = document.getElementById('topicCategory');
+        const customTopicWrap = document.getElementById('customTopicWrap');
+        if (topicCategory && customTopicWrap) {
+          topicCategory.addEventListener('change', e => {
+            e.target.value === 'custom' ? customTopicWrap.classList.remove('hidden') : customTopicWrap.classList.add('hidden');
+          });
+        }
+
+        const addCriterionBtn = document.getElementById('addCriterionBtn');
+        const criteriaList = document.getElementById('criteriaList');
+        const criterionTemplate = document.getElementById('criterionTemplate');
+        if (addCriterionBtn && criteriaList && criterionTemplate) {
+          addCriterionBtn.addEventListener('click', () => criteriaList.appendChild(criterionTemplate.content.cloneNode(true)));
+          criteriaList.addEventListener('click', e => {
+            if (e.target.classList.contains('remove-criterion')) e.target.closest('.criterion-row')?.remove();
+          });
+        }
+        
+        document.getElementById('fetchDocBtn')?.addEventListener('click', () => {
+          alert("由于飞书文档权限限制，为了稳定，请直接复制文档文本粘贴至下方输入框中。");
+        });
+
+        // --- 2. API 测试与获取 ---
+        const saveConfigBtn = document.getElementById('saveConfigBtn');
+        const apiBaseUrlInput = document.getElementById('apiBaseUrl');
+        const apiSecretInput = document.getElementById('apiSecret');
+        const configStatus = document.getElementById('configStatus');
+        const modelSelect = document.getElementById('modelSelect');
+
+        if (saveConfigBtn) {
+          saveConfigBtn.onclick = async function(e) {
+            e.preventDefault();
+            const baseUrl = apiBaseUrlInput.value.trim();
+            const apiKey = apiSecretInput.value.trim();
+            if (!baseUrl || !apiKey) {
+              configStatus.textContent = '❌ 请填写 API 地址和 Key'; configStatus.style.color = '#ef4444'; return;
+            }
+            configStatus.textContent = '⏳ 获取模型中...'; configStatus.style.color = '#d97706';
+            try {
+              let endpoint = baseUrl.endsWith('/') ? `${baseUrl}models` : `${baseUrl}/models`;
+              const res = await fetch(endpoint, { method: 'GET', headers: { 'Authorization': `Bearer ${apiKey}` } });
+              if (!res.ok) throw new Error();
+              const result = await res.json();
+              if (result?.data && Array.isArray(result.data)) {
+                modelSelect.innerHTML = ''; 
+                result.data.forEach(m => {
+                  const opt = document.createElement('option'); opt.value = opt.textContent = m.id; modelSelect.appendChild(opt);
+                });
+                configStatus.textContent = '✅ 获取成功！'; configStatus.style.color = '#157e74';
+              } else throw new Error();
+            } catch (err) {
+              configStatus.textContent = '❌ 获取失败，请检查或手动输入模型'; configStatus.style.color = '#ef4444';
+            }
+          };
+        }
+
+        // --- 3. 视频上传与【清洗度/参数读取】 ---
+        const videoInput = document.getElementById('videoInput');
+        const videoPreview = document.getElementById('videoPreview');
+        const durationValue = document.getElementById('durationValue');
+        const ratioValue = document.getElementById('ratioValue');
+        const qualityValue = document.getElementById('qualityValue'); // ✅ 新增清洗度节点读取
+
+        if (videoInput && videoPreview) {
+          videoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('video/')) {
+              videoPreview.src = URL.createObjectURL(file);
+              videoPreview.style.display = 'block'; 
+              document.getElementById('uploadTitle').textContent = '✅ 视频已上传成功';
+              document.getElementById('uploadDesc').textContent = `当前视频：${file.name}`;
+              document.getElementById('uploadIcon').textContent = '✓';
+              document.getElementById('uploadIcon').style.backgroundColor = '#059669';
+              
+              // 视频元数据加载完毕后，立刻计算！
+              videoPreview.onloadedmetadata = function() {
+                if (durationValue) durationValue.textContent = videoPreview.duration.toFixed(1) + ' 秒';
+                const w = videoPreview.videoWidth;
+                const h = videoPreview.videoHeight;
+                if (ratioValue) {
+                  if (h > w) ratioValue.textContent = '竖屏 (如9:16)';
+                  else if (w > h) ratioValue.textContent = '横屏 (如16:9)';
+                  else ratioValue.textContent = '1:1 方形';
+                }
+                // ✅ 自动识别清晰度逻辑
+                if (qualityValue) {
+                  const minDim = Math.min(w, h);
+                  if (minDim >= 2160) qualityValue.textContent = '4K 超清';
+                  else if (minDim >= 1080) qualityValue.textContent = '1080P 高清';
+                  else if (minDim >= 720) qualityValue.textContent = '720P 标清';
+                  else qualityValue.textContent = `${w}x${h} 流畅`;
+                }
+              };
+            }
+          });
+        }
+
+        // --- 4. 核心功能：【关键帧提取 + AI API 调用】 ---
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        if (analyzeBtn) {
+          analyzeBtn.onclick = async function(e) {
+            e.preventDefault();
+            const feedbackText = document.getElementById('feedbackText');
+            const apiKey = apiSecretInput.value.trim();
+            const baseUrl = apiBaseUrlInput.value.trim();
+            const model = document.getElementById('customModel').value.trim() || modelSelect.value;
+            
+            if (!apiKey || !baseUrl || !model) {
+              alert("⚠️ 请先配置 API 地址、密钥，并确保选择了正确的视觉模型！"); return;
+            }
+            if (!videoPreview.src || videoPreview.style.display === 'none') {
+              alert("⚠️ 请先上传要分析的视频！"); return;
+            }
+
+            analyzeBtn.textContent = '⏳ 正在抽取视频关键帧...';
+            analyzeBtn.disabled = true;
+            feedbackText.textContent = '正在分析视频画面，请稍候...';
+
+            try {
+              // 步骤 4.1：提取视频关键帧 (提取4张图，分别在 0%, 33%, 66%, 90% 处)
+              const framesDiv = document.getElementById('frames');
+              framesDiv.innerHTML = ''; 
+              const canvas = document.createElement('canvas');
+              const ctx = canvas.getContext('2d');
+              
+              // 缩放画布以减少 Base64 体积，加快传输
+              const scale = Math.min(1, 720 / Math.max(videoPreview.videoWidth, videoPreview.videoHeight));
+              canvas.width = videoPreview.videoWidth * scale;
+              canvas.height = videoPreview.videoHeight * scale;
+
+              const frameBase64s = [];
+              const duration = videoPreview.duration;
+              const timestamps = [0.1, duration * 0.33, duration * 0.66, duration * 0.9];
+              
+              videoPreview.pause();
+              for (let time of timestamps) {
+                videoPreview.currentTime = time;
+                // 等待画面跳转完毕
+                await new Promise(resolve => {
+                  const onSeeked = () => { videoPreview.removeEventListener('seeked', onSeeked); resolve(); };
+                  videoPreview.addEventListener('seeked', onSeeked);
+                  setTimeout(resolve, 600); // 兜底超时防止卡死
+                });
+                ctx.drawImage(videoPreview, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.6); // 压缩率
+                frameBase64s.push(dataUrl);
+                
+                // 展示给用户看截到了什么
+                const img = document.createElement('img');
+                img.src = dataUrl;
+                framesDiv.appendChild(img);
+              }
+
+              analyzeBtn.textContent = '🚀 正在请求大模型生成点评...';
+
+              // 步骤 4.2：组装提示词
+              let promptText = `你是一个资深的短视频作业点评导师。下面是学生提交的视频关键帧截图（开头、中间、结尾处），以及相应的作业信息。请严格根据截图画面以及下方要求，输出专业、详细的点评（直接输出点评正文即可）：\n\n`;
+              promptText += `- 学生称呼：${document.getElementById('studentName').value || '未提供'}\n`;
+              promptText += `- 视频技术指标：时长 ${durationValue.textContent}，画幅 ${ratioValue.textContent}，画质 ${qualityValue.textContent}\n`;
+              
+              const cat = document.getElementById('topicCategory').value;
+              promptText += `- 选题大类：${cat === 'custom' ? document.getElementById('customTopicCategory').value : cat}\n`;
+              promptText += `- 额外参考要求：${document.getElementById('topicDocText').value || '无'}\n\n`;
+              
+              promptText += `【需要自动核验的项目】：\n`;
+              document.querySelectorAll('#criteriaList .criterion-row').forEach(row => {
+                  const name = row.querySelector('.criterion-name').value;
+                  const expected = row.querySelector('.criterion-expected').value === 'present' ? '画面中应该存在此现象' : '画面中不该存在此现象';
+                  if (name) promptText += `- ${name} （标准：${expected}）\n`;
+              });
+
+              promptText += `\n【风格要求】：${document.getElementById('styleGuide').value || '专业、客观、有鼓励性'}\n`;
+              promptText += `【人工观察笔记】：${document.getElementById('notes').value || '无'}\n`;
+
+              // 步骤 4.3：构建发送给模型的载荷 (Vision API 标准格式)
+              const messageContent = [{ type: "text", text: promptText }];
+              frameBase64s.forEach(base64Str => {
+                messageContent.push({ type: "image_url", image_url: { url: base64Str } });
+              });
+
+              let endpoint = baseUrl.endsWith('/') ? `${baseUrl}chat/completions` : `${baseUrl}/chat/completions`;
+              const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${apiKey}`,
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  model: model,
+                  messages: [{ role: "user", content: messageContent }],
+                  temperature: 0.7
+                })
+              });
+
+              if (!response.ok) throw new Error(`API 报错: ${response.status} ${response.statusText}`);
+              const result = await response.json();
+              
+              // 输出结果
+              feedbackText.textContent = result.choices?.[0]?.message?.content || '未能从 API 解析到文本，请检查配置。';
+
+            } catch (err) {
+              console.error(err);
+              feedbackText.textContent = `❌ 生成失败，错误信息：\n${err.message}\n(如果是CORS错误或模型不支持图片输入，请更换模型)`;
+            } finally {
+              analyzeBtn.textContent = '自动识别并生成点评';
+              analyzeBtn.disabled = false;
+            }
+          };
+        }
+
+        // --- 5. 复制文本功能 ---
+        const copyBtn = document.getElementById('copyBtn');
+        if (copyBtn) {
+          copyBtn.onclick = () => {
+            const text = document.getElementById('feedbackText').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+              const old = copyBtn.textContent;
+              copyBtn.textContent = '✅ 已复制';
+              setTimeout(() => copyBtn.textContent = old, 2000);
+            });
+          };
+        }
+      });
+    </script>
+    
+    <script src="/app.js"></script>
+  </body>
+</html>
